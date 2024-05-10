@@ -22,3 +22,75 @@ All together, I am waiting for a silent, standalone installation with
 ```
 Start-Process -FilePath .\Vivaldi.5.5.2805.35.x64.exe -ArgumentList @('--vivaldi-silent', '--vivaldi-standalone', '--vivaldi-install-dir="C:\Users\Administrator\Desktop\vivaldi"', '--do-not-launch-chrome') -Wait
 ```
+
+
+> the blow command line list take from https://forum.vivaldi.net/topic/84204/need-customized-installer/8
+
+## Vivaldi-specific command line switches
+
+SwitchParametersDescription
+
+`--vivaldi-mini`
+
+Tell the installer that it runs from the mini installer after decompression. This is set automatically unless one runs decompressed setup.exe explicitly.
+
+`--vivaldi-install-dir=<folder name>`
+
+Name of the folder to install Vivaldi into. The folder name should be quoted.
+
+`--vivaldi-standalone`
+
+Installs Vivaldi in standalone mode. The application and user data folder shares the same root folder. This option is ignored if –vivaldi-install-dir points to an existing installation as installation type is deduced from that.
+
+`--vivaldi-update`
+
+Launches the installer without presenting that installation setting dialog. Used for auto-update, and can be used for scripting the installation. Note that this shows the progress dialog and will show error messages as message boxes.
+
+`--vivaldi-register-standalone`
+
+Registers Vivaldi (adds/changes registry info) so that it is possible to set it as the default browser.
+
+`--vivaldi-silent`
+
+Suppresses all GUI like the installation settings dialog, progress bar and message boxes. This is a preferred option for automation scripts.
+
+also a batch file
+```cmd
+@ECHO OFF
+SET CURRENTVERSION=5.7.2921.53
+
+for /f "tokens=*" %%a in ('wmic os get OSArchitecture ^| findstr 32') do set ARCH=32
+for /f "tokens=*" %%a in ('wmic os get OSArchitecture ^| findstr 64') do set ARCH=64
+
+SET VVPATH="C:\Program Files\Vivaldi"
+
+if "%ARCH%" == "32" SET VVINST="Vivaldi.5.7.2921.53.exe"
+if "%ARCH%" == "64" SET VVINST="Vivaldi.5.7.2921.53.x64.exe"
+@ECHO ON
+echo %ARCH% > C:\vivaldiinstall.txt
+echo %VVPATH% >> C:\vivaldiinstall.txt
+echo %VVINST% >> C:\vivaldiinstall.txt
+
+
+if exist %VVPATH%\%CURRENTVERSION%.txt GOTO DONE
+GOTO DOIT
+
+:DOIT
+net use j: \\dc-pa01.domain.local\softwaredeployment
+rem uninstall
+rem "%ProgramFiles%\Vivaldi\Application\5.7.2921.53\Installer\setup.exe" --uninstall --system-level --vivaldi --force-uninstall
+
+start /wait j:\Vivaldi\%VVINST% --vivaldi-silent --do-not-launch-chrome --system-level
+c:
+
+net use j: /d /y
+echo.done> %VVPATH%\%CURRENTVERSION%.txt
+echo.done>> C:\vivaldiinstall.txt
+echo start /wait j:\Vivaldi\%VVINST% --vivaldi --vivaldi-silent --do-not-launch-chrome --system-level >> C:\vivaldiinstall.txt
+GOTO DONE
+
+:DONE
+
+exit
+
+```
