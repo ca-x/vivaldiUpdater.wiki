@@ -94,3 +94,4 @@ GOTO DONE
 exit
 
 ```
+> for the updater ,we should use ` .\Vivaldi.6.7.3329.29.x64.exe --vivaldi-silent --do-not-launch-chrome --vivaldi-standalone  --vivaldi-install-dir="e:\vivaldi"` to install and delete the files `stp.viv`、`vivaldi.VisualElementsManifest.xml`and the dir `SetupMetrics`
